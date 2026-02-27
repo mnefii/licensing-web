@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AppUser {
+  id         String   @id @default(cuid())
+  tgUsername String   @unique
+  passwordHash String
+  createdAt  DateTime @default(now())
+  licenses   License[]
+}
+
+model License {
+  id        String   @id @default(cuid())
+  userId    String
+  user      AppUser  @relation(fields: [userId], references: [id])
+  startsAt  DateTime
+  endsAt    DateTime
+  status    LicenseStatus @default(ACTIVE)
+  createdAt DateTime @default(now())
+
+  @@index([userId, status])
+}
+
+enum LicenseStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
